@@ -4,8 +4,8 @@ Faithful port of ``dec_ctx_decrunch`` and friends from src/exodec.c of the
 reference exomizer distribution (Magnus Lind, zlib licence). Supports every
 ``-P`` proto variant; the default is -P39.
 
-The decode core operates on numpy uint8 arrays with a fixed 64 KiB output
-bound (the Commodore address space), which keeps it numba-friendly. numba is
+The decode core operates on numpy uint8 arrays with the Commodore address
+space as its fixed output bound, which keeps it numba-friendly. numba is
 used as an optional accelerator when available. All input reads and output
 writes are bounds-checked and report an error code rather than reading out of
 bounds, so malformed input raises cleanly instead of crashing.
@@ -13,6 +13,7 @@ bounds, so malformed input raises cleanly instead of crashing.
 
 import numpy as np
 
+from .errors import DecodeError
 from .proto import (
     PFLAG_4_OFFSET_TABLES,
     PFLAG_BITS_ALIGN_START,
@@ -293,7 +294,7 @@ def decrunch_raw(data, backward=False, proto=PROTO_DEFAULT):
         The decompressed bytes.
 
     Raises:
-        ValueError: if the stream is malformed or truncated.
+        DecodeError: if the stream is malformed or truncated (a ValueError).
     """
     buf = bytes(data)
     if backward:
@@ -301,7 +302,7 @@ def decrunch_raw(data, backward=False, proto=PROTO_DEFAULT):
     inp = np.frombuffer(buf, dtype=np.uint8).astype(np.int64)
     out, outlen, err = _decode(inp, int(proto))
     if err:
-        raise ValueError(_ERR_MSG.get(err, "invalid exomizer stream"))
+        raise DecodeError(_ERR_MSG.get(err, "invalid exomizer stream"))
     result = out[:outlen].tobytes()
     if backward:
         result = result[::-1]

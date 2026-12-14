@@ -31,6 +31,11 @@ res = decrunch_sfx(sfx_prg_bytes)              # -> SfxResult(start, data, entry
 res.start, res.data
 ```
 
+Input that is not the format asked for raises `pydexomizer.NotExomizerError`.
+
+`tools/corpus.py FILE... --json OUT` records a digest of what each decrunch method makes
+of each file, to compare two installs.
+
 ## CLI
 
 ```

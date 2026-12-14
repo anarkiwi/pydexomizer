@@ -9,3 +9,5 @@ dist/
 htmlcov/
 core
 *.out
+.claude/worktrees/
+out/
