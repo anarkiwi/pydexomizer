@@ -14,6 +14,7 @@ occupies [start, end).
 
 from collections import namedtuple
 
+from .errors import DecodeError
 from .proto import PROTO_DEFAULT
 from .rawdec import decrunch_raw
 
@@ -34,7 +35,7 @@ def decrunch_mem(prg, forward=False, proto=PROTO_DEFAULT):
     """
     prg = bytes(prg)
     if len(prg) < 5:
-        raise ValueError("mem PRG too short")
+        raise DecodeError("mem PRG too short")
     if forward:
         target = (prg[2] << 8) | prg[3]
         data = decrunch_raw(prg[4:], backward=False, proto=proto)
@@ -57,7 +58,7 @@ def decrunch_level(data, forward=False, proto=PROTO_DEFAULT):
     """
     data = bytes(data)
     if len(data) < 3:
-        raise ValueError("level segment too short")
+        raise DecodeError("level segment too short")
     addr = (data[0] << 8) | data[1]
     if forward:
         out = decrunch_raw(data[2:], backward=False, proto=proto)
@@ -78,6 +79,6 @@ def decrunch_mem_auto(prg, proto=PROTO_DEFAULT):
     for forward in (False, True):
         try:
             return decrunch_mem(prg, forward=forward, proto=proto)
-        except ValueError as exc:
+        except DecodeError as exc:
             errors.append(str(exc))
-    raise ValueError(f"could not decode mem PRG ({'; '.join(errors)})")
+    raise DecodeError(f"could not decode mem PRG ({'; '.join(errors)})")

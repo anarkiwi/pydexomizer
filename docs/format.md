@@ -59,7 +59,7 @@ bytes themselves are stored reversed.
 
 Self-extracting PRGs embed a 6502 decrunch stub. pydexomizer decodes them the
 same way the reference `desfx` command does: by emulating the stub rather than
-re-implementing it. Using a jennings 6502 CPU:
+re-implementing it, on jennings' native 6510 core:
 
 1. Load the PRG payload into a 64 KiB RAM image at its load address.
 2. Set `mem[1] = 0x37` (default C64 bank configuration).
@@ -68,6 +68,13 @@ re-implementing it. Using a jennings 6502 CPU:
 4. Set the stack pointer to `0xf6`.
 5. Run a **setup phase** until `pc < 0x400 && sp == 0xf6`.
 6. Run the **decrunch phase** (`pc < 0x400`), tracing every write to RAM.
+
+Both phases run natively. Writes reach Python only where they have to: the IO page
+throughout, and every address in a decrunch phase, which is traced only after an
+untraced run from the same state has left low memory within the step bound. A stub
+that jams or exceeds the bound raises `SfxError`; a raw, mem or level stream that does
+not decode raises `DecodeError`. Both are `NotExomizerError`s (and a `RuntimeError` and
+a `ValueError` respectively).
 
 The output is the largest contiguous region written during the decrunch phase.
 

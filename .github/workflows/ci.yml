@@ -28,9 +28,27 @@ jobs:
       - run: docker build -t pydexomizer-test .
       - run: docker run --rm pydexomizer-test
 
+  wheelcheck:
+    # The built wheel in a clean environment, its declared dependencies only: every
+    # module imports.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install build && python -m build --wheel
+      - run: python -m venv /tmp/clean && /tmp/clean/bin/pip install dist/*.whl
+      - name: import every module
+        working-directory: /tmp
+        run: >-
+          /tmp/clean/bin/python -I -c "import importlib, pkgutil, pydexomizer;
+          [importlib.import_module(m.name) for m in
+          pkgutil.walk_packages(pydexomizer.__path__, 'pydexomizer.')]"
+
   publish:
     if: github.event_name == 'release' && github.event.action == 'published'
-    needs: [lint, test]
+    needs: [lint, test, wheelcheck]
     runs-on: ubuntu-latest
     environment: pypi
     permissions:

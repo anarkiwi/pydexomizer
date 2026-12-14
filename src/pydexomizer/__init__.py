@@ -7,6 +7,9 @@ Decompresses (never compresses) the output of the exomizer cruncher:
 * ``decrunch_level`` - ``exomizer level`` segments.
 * ``decrunch_sfx``   - self-extracting PRGs (``exomizer sfx``), via 6502 emulation.
 
+Bytes that are not the exomizer data asked for raise :class:`NotExomizerError`
+(:class:`DecodeError`, a ValueError, or :class:`SfxError`, a RuntimeError).
+
 See the proto module for the -P bit flags; the default is -P39.
 """
 
@@ -16,6 +19,7 @@ from .container import (
     decrunch_mem,
     decrunch_mem_auto,
 )
+from .errors import DecodeError, NotExomizerError, SfxError
 from .proto import (
     MAX_OFFSET,
     PFLAG_4_OFFSET_TABLES,
@@ -29,7 +33,7 @@ from .proto import (
 from .rawdec import decrunch_raw
 from .sfx import SfxResult, decrunch_sfx
 
-__version__ = "0.1.0"
+__version__ = "0.1.2"
 
 __all__ = [
     "decrunch_raw",
@@ -39,6 +43,9 @@ __all__ = [
     "decrunch_sfx",
     "DecrunchResult",
     "SfxResult",
+    "NotExomizerError",
+    "DecodeError",
+    "SfxError",
     "PROTO_DEFAULT",
     "MAX_OFFSET",
     "PFLAG_BITS_ORDER_BE",
