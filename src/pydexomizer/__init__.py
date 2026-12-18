@@ -33,7 +33,7 @@ from .proto import (
 from .rawdec import decrunch_raw
 from .sfx import SfxResult, decrunch_sfx
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 __all__ = [
     "decrunch_raw",

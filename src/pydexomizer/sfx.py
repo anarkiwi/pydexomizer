@@ -8,7 +8,7 @@ makes, then returning the largest contiguous written region as the output.
 from collections import namedtuple
 
 import numpy as np
-from jennings.devices.mpu6502 import MPU
+from jennings.devices.mpu6502 import MPU, Breakpoints
 from jennings.memory import NativeMemory
 
 from .basic import find_sys
@@ -103,7 +103,9 @@ def _run(cpu, until, max_steps, phase):
         left = max_steps - cpu.steps
         if left < 0:
             raise SfxError(f"sfx {phase} did not converge")
-        reason = cpu.run_until(max_cycles=2 * left + 2, stop_ranges=[until])
+        reason = cpu.run_until(
+            max_cycles=2 * left + 2, breaks=Breakpoints(ranges=[until])
+        )
         if reason == "jam":
             raise SfxError(f"sfx {phase} jammed at ${cpu.pc:04x}")
 
@@ -119,7 +121,7 @@ def _settle(cpu, max_steps, chunk=1 << 16):
         state = cpu.save_state(ram=True)
         reason, rows = cpu.run_until(
             max_cycles=min(2 * left + 2, chunk),
-            stop_ranges=[(0x0400, 0x10000)],
+            breaks=Breakpoints(ranges=[(0x0400, 0x10000)]),
             regs=True,
         )
         pc = np.asarray(rows.pc)
