@@ -12,6 +12,7 @@ import hashlib
 import json
 import pathlib
 
+from pypsid import SidFile, SidFormatError
 from tqdm import tqdm
 
 from pydexomizer import decrunch_mem_auto, decrunch_sfx
@@ -23,12 +24,8 @@ def prg_of(data):
     """``data`` as a PRG: a SID's load address and image, else the bytes themselves."""
     if data[:4] not in (b"PSID", b"RSID"):
         return data
-    offset = int.from_bytes(data[6:8], "big")
-    load = int.from_bytes(data[8:10], "big")
-    body = data[offset:]
-    if load == 0:
-        return body
-    return load.to_bytes(2, "little") + body
+    sid = SidFile.parse(data)
+    return sid.load_address.to_bytes(2, "little") + sid.image
 
 
 def digest(result):
@@ -73,7 +70,10 @@ def main(argv=None):
     args = ap.parse_args(argv)
     result = {}
     for path in tqdm(args.files, unit="file"):
-        got = outcomes(prg_of(path.read_bytes()), args.methods.split(","))
+        try:
+            got = outcomes(prg_of(path.read_bytes()), args.methods.split(","))
+        except SidFormatError as exc:
+            got = {"sid": f"SidFormatError: {exc}"}
         if not args.ok_only or any(v[0].isdigit() for v in got.values()):
             result[str(path)] = got
     args.json.write_text(json.dumps(result, indent=1, sort_keys=True), encoding="utf-8")
