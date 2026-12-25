@@ -34,6 +34,7 @@ test = [
     "pytest-xdist>=3",
     "pytest-cov>=4",
     "numba>=0.59",
+    "pypsid>=0.1.1",
     "tqdm",
 ]
 
