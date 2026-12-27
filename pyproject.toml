@@ -53,6 +53,12 @@ packages = ["src/pydexomizer"]
 addopts = "-n auto -q"
 testpaths = ["tests"]
 
+[tool.pysayme]
+roots = ["src", "tests", "tools"]
+strict-roots = true
+strict-reasons = true
+vectorize = true
+
 [tool.black]
 target-version = ["py312"]
 
